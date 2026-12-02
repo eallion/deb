@@ -1,0 +1,27 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+get_github_releases "AnalyseDeCircuit/oxideterm"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="(amd64|x86_64|x64)" ;;
+        arm64) TARGET_ARCH="(arm64|aarch64)" ;;
+        *) TARGET_ARCH="${HOST_ARCH}" ;;
+    esac
+
+    # 仅匹配 Package 名为 oxideterm 的稳定版或 beta 通道构建，避免命中 owner 名称中的 rc 或 preview 独立包
+    if [ "${DEBGET_CHANNEL}" = "beta" ] || [ "${DEBGET_PRERELEASE}" = "1" ]; then
+        URL=$(grep -E "browser_download_url.*releases/download/v[0-9]+\.[0-9]+\.[0-9]+(-beta[^/]*)?/OxideTerm_[^/]*[_-]linux[_-]${TARGET_ARCH}\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+    else
+        URL=$(grep -E "browser_download_url.*releases/download/v[0-9]+\.[0-9]+\.[0-9]+/OxideTerm_[^/]*[_-]linux[_-]${TARGET_ARCH}\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+        [ -z "${URL}" ] && URL=$(grep -E "browser_download_url.*releases/download/v[0-9]+\.[0-9]+\.[0-9]+(-beta[^/]*)?/OxideTerm_[^/]*[_-]linux[_-]${TARGET_ARCH}\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+    fi
+
+    # 上游 deb 将预发布版本中的 '-' 替换为 '~'，此处保持一致避免版本比对异常
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^v//; s/-/~/g')
+fi
+
+PRETTY_NAME="OxideTerm"
+WEBSITE="https://oxideterm.app"
+SUMMARY="Fast, native Rust + GPUI workspace for local and SSH with MCP tools—no WebView, no telemetry, open source."
