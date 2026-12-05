@@ -1,0 +1,20 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+
+get_github_releases "zerx-lab/FluxDown"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    if [ "${DEBGET_CHANNEL}" = "beta" ] || [ "${DEBGET_PRERELEASE}" = "1" ]; then
+        URL=$(grep -E "browser_download_url.*FluxDown-[^/]+-linux-x64\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+    else
+        URL=$(grep -E "browser_download_url.*FluxDown-[^/]+-linux-x64\.deb\"" "${CACHE_FILE}" 2>/dev/null | grep -vEi '(alpha|beta|rc|preview|dev|nightly)' | head -n 1 | cut -d '"' -f 4)
+        [ -z "${URL}" ] && URL=$(grep -E "browser_download_url.*FluxDown-[^/]+-linux-x64\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+    fi
+
+    # 上游 deb 将预发布版本中的 '-' 替换为 '~'，此处保持一致避免版本比对异常
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^v//; s/-/~/g')
+fi
+
+PRETTY_NAME="FluxDown"
+WEBSITE="https://github.com/zerx-lab/FluxDown"
+SUMMARY="Open-source, Rust-powered download manager with IDM-like acceleration."
