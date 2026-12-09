@@ -35,6 +35,7 @@ sudo deb-get upgrade
 | `anytype` | Anytype 官方桌面客户端（默认正式稳定版） | [anyproto/anytype-ts](https://github.com/anyproto/anytype-ts) | `sudo deb-get install anytype` |
 | `anyzone` | Anyzone 实用工具 | [eallion/anyzone](https://github.com/eallion/anyzone) | `sudo deb-get install anyzone` |
 | `brows3` | 基于 Rust/Tauri 的 S3 桌面客户端 | [rgcsekaraa/brows3](https://github.com/rgcsekaraa/brows3) | `sudo deb-get install brows3` |
+| `cc-switch` | Claude Code / Codex / OpenCode 等 AI CLI 配置切换工具 | [farion1231/cc-switch](https://github.com/farion1231/cc-switch) | `sudo deb-get install cc-switch` |
 | `easytier` | 去中心化 Mesh VPN 核心服务（Core/CLI） | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier` |
 | `easytier-gui` | EasyTier 官方图形界面桌面端（GUI） | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier-gui` |
 | `flclash` | 基于 ClashMeta 的跨平台代理客户端 | [chen08209/FlClash](https://github.com/chen08209/FlClash) | `sudo deb-get install flclash` |
