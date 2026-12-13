@@ -44,6 +44,7 @@ sudo deb-get upgrade
 | `linuxqq` | 腾讯 QQ Linux 官方客户端 | [im.qq.com](https://im.qq.com/linuxqq/) | `sudo deb-get install linuxqq` |
 | `misterdownloadmanager` | 现代化高速桌面下载器 | [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) | `sudo deb-get install misterdownloadmanager` |
 | `moke` | 墨客 Talebook 个人书库客户端 | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
+| `motty` | 集成 SSH、SFTP、端口转发、VNC/RDP 与 AI 助手的原生桌面客户端 | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
 | `mygit` | 轻量级原生 Git 客户端工具 | [Binaryify/MyGit](https://github.com/Binaryify/MyGit) | `sudo deb-get install mygit` |
 | `orca-ide` | 面向 AI 编程智能体的集成开发环境（Orca） | [stablyai/orca](https://github.com/stablyai/orca) | `sudo deb-get install orca-ide` |
 | `oxideterm` | 基于 Rust + GPUI 的原生本地与 SSH 工作区终端 | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
