@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+CODENAMES_SUPPORTED="jammy noble resolute stonking"
+PPA="ppa:variety/stable"
+
+PRETTY_NAME="Variety"
+WEBSITE="https://github.com/varietywalls/variety/"
+SUMMARY="Wallpaper changer, downloader and manager for Linux."

@@ -51,6 +51,7 @@ sudo deb-get upgrade
 | `piclist` | 基于 PicGo 的云存储管理与图床工具 | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
 | `rustdesk-unattended-wayland` | RustDesk 远程桌面（Wayland 无人值守专用版） | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) | `sudo deb-get install rustdesk-unattended-wayland` |
 | `switch-hosts` | Hosts 文件管理与切换工具 | [oldj/switchHosts](https://github.com/oldj/switchHosts) | `sudo deb-get install switch-hosts` |
+| `variety` | Linux 壁纸下载、轮换与管理工具 | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
 | `wechat` | 腾讯微信 Linux 官方客户端 | [linux.weixin.qq.com](https://linux.weixin.qq.com/) | `sudo deb-get install wechat` |
 
 ---
