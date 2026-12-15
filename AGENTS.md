@@ -153,7 +153,7 @@ git commit -m "feat: <pkg>"
 ## 7. 仓库校验规则（与 CI 保持一致）
 
 - `eallion/manifest` 第一行必须为：
-  `https://raw.githubusercontent.com/eallion/deb/main/eallion`
+  `https://raw.githubusercontent.com/eallion/deb-get/main/eallion`
 - `manifest` 中每个包名都必须存在对应的 `eallion/packages/<name>`。
 - `eallion/packages/` 下的每个文件都必须登记在 `manifest` 中。
 - 所有包脚本必须通过 `bash -n`。

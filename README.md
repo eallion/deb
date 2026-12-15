@@ -1,4 +1,4 @@
-# eallion/deb
+# eallion/deb-get
 
 基于 [deb-get](https://github.com/wimpysworld/deb-get) 的个人第三方软件包扩展仓库（External Repository）。
 
@@ -9,7 +9,7 @@
 在 Ubuntu 客户端执行以下命令添加本仓库：
 
 ```bash
-echo "https://raw.githubusercontent.com/eallion/deb/main/eallion" | sudo tee /etc/deb-get/eallion.repo
+echo "https://raw.githubusercontent.com/eallion/deb-get/main/eallion" | sudo tee /etc/deb-get/eallion.repo
 sudo deb-get update
 ```
 

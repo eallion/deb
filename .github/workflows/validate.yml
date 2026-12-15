@@ -21,7 +21,7 @@ jobs:
           fi
 
           BASE_URL=$(head -n 1 eallion/manifest)
-          EXPECTED_URL="https://raw.githubusercontent.com/eallion/deb/main/eallion"
+          EXPECTED_URL="https://raw.githubusercontent.com/eallion/deb-get/main/eallion"
           if [ "${BASE_URL}" != "${EXPECTED_URL}" ]; then
             echo "Error: First line of manifest must be exactly '${EXPECTED_URL}', but got '${BASE_URL}'."
             exit 1
