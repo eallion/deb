@@ -170,19 +170,20 @@ echo 'DEBGET_TOKEN="ghp_你的GitHubToken"' | sudo tee -a /etc/environment
 
 ---
 
-## 上游收录检查
+## 上游收录检查与自动同步
 
-`scripts/check-upstream` 会把本仓库的包与 `deb-get` 官方仓库（`wimpysworld/deb-get` 的 `01-main`）对比，以下两类命中都算重复：
+`scripts/check-upstream` 会把本仓库的包与 `deb-get` 官方仓库（`wimpysworld/deb-get` 的 `01-main`）对比，并按命中情况分为三类：
 
-- 同名包；
-- 上游用别的包名收录了同一个项目（按 `get_github_releases` 的 `owner/repo` 与 `WEBSITE` 匹配）。
+- **同名且同一软件**（按 `get_github_releases` 的 `owner/repo`、`WEBSITE` 指纹确认）：自动处理；
+- **同名但未确认同一软件**：只报告，不自动处理（可能只是重名）；
+- **同一项目被官方改用其他包名**：只报告，不自动处理。
 
 自动化方式：
 
-- GitHub Actions `Upstream Check` 每天 03:00 UTC 运行，`eallion/` 有变更时也会触发；
-- 发现未声明的重复时任务失败，结果写入 Job Summary；
-- 确认要保留本仓库实现的包，写入 `eallion/overrides`，检查只作信息提示；
-- 本地执行：`scripts/check-upstream`（加 `--no-fail` 只输出报告、不影响退出码）。
+- GitHub Actions `Upstream Check`（每天 03:00 UTC，`eallion/` 变更时也触发）：只检查并输出报告，发现重复时任务失败、结果写入 Job Summary；
+- GitHub Actions `Upstream Sync`（每天 04:00 UTC，可手动触发，权限 `contents: write`）：当官方新增「同名且同一软件」的包时，自动删除本仓库对应副本（含 `eallion/packages/`、`eallion/manifest`、`README.md` 表格行），提交推送，并发布一个 GitHub Release 列出因官方收录而删除的包；无变化时不修改仓库、不发布 Release；
+- 确认要保留本仓库实现的包，写入 `eallion/overrides`，两套自动化都跳过；
+- 本地执行：`scripts/check-upstream`（加 `--no-fail` 只输出报告、不影响退出码），`--prune` 输出待自动删除的包名。
 
 ## 维护规范
 

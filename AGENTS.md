@@ -159,6 +159,7 @@ git commit -m "feat: <pkg>"
 - 所有包脚本必须通过 `bash -n`。
 - 包脚本无 shebang、无 `.sh` 后缀。
 - `scripts/check-upstream` 必须通过，且不得报告未声明的上游重名包；有意覆盖上游同名包时必须登记在 `eallion/overrides`。
+- CI `Upstream Sync` 会自动删除官方新收录的「同名且同一软件」的包并发布 Release；此操作由 GitHub 云端执行，本机 Agent 不执行任何远端写操作。
 
 ## 8. 输出与汇报约定
 

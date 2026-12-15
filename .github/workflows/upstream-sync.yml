@@ -1,0 +1,71 @@
+name: Upstream Sync
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: 计算待删除的软件包
+        id: prune
+        run: |
+          scripts/check-upstream --prune > /tmp/prune-list.txt
+          count=$(sed '/^$/d' /tmp/prune-list.txt | wc -l)
+          echo "count=${count}" >> "${GITHUB_OUTPUT}"
+          echo "待删除包数: ${count}"
+          cat /tmp/prune-list.txt
+
+      - name: 无变化则退出
+        if: steps.prune.outputs.count == '0'
+        run: |
+          echo "上游未新增需要删除的软件包，不修改仓库、不发布 release。"
+          exit 0
+
+      - name: 删除包并同步清单与 README
+        if: steps.prune.outputs.count != '0'
+        run: |
+          while IFS= read -r pkg; do
+            [ -z "${pkg}" ] && continue
+            git rm -q "eallion/packages/${pkg}"
+            sed -i "/^${pkg}$/d" eallion/manifest
+            sed -i "/^| \`${pkg}\` |/d" README.md
+          done < /tmp/prune-list.txt
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有实际变更，跳过提交。"
+            exit 0
+          fi
+          git commit -m "chore: drop packages now in upstream 01-main"
+          git push origin main
+
+      - name: 发布 release 说明
+        if: steps.prune.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "以下软件包已被 deb-get 官方仓库（01-main）收录，本仓库对应副本已自动删除："
+            echo
+            sed 's/^/- `/; s/$/`/' /tmp/prune-list.txt
+            echo
+            echo "已安装用户无需重装：执行 \`sudo deb-get update\` 后，deb-get 会按官方仓库的定义继续跟踪这些软件。"
+            echo "如果 README「特殊软件与版本选择说明」章节仍引用被删除的软件，请自行检查是否需要清理。"
+          } > /tmp/release-notes.md
+
+          ts=$(date -u +%Y%m%d%H%M%S)
+          gh release create "prune-${ts}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "自动清理：上游 01-main 已收录的软件包" \
+            --notes "$(cat /tmp/release-notes.md)"

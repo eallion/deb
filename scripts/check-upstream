@@ -3,7 +3,9 @@ set -euo pipefail
 export LC_ALL=C
 
 # 检查本仓库维护的软件包是否已被 deb-get 官方仓库（01-main）收录。
-# 用法: scripts/check-upstream [--no-fail]
+# 用法:
+#   scripts/check-upstream [--no-fail]   输出检查报告（默认）
+#   scripts/check-upstream --prune       仅输出「同名且同一软件」的待删包名（每行一个），供自动同步使用
 
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 MANIFEST="${REPO_ROOT}/eallion/manifest"
@@ -12,9 +14,11 @@ OVERRIDES_FILE="${REPO_ROOT}/eallion/overrides"
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/wimpysworld/deb-get.git}"
 
 fail_on_duplicates=1
+prune_only=0
 for arg in "$@"; do
     case "${arg}" in
         --no-fail) fail_on_duplicates=0 ;;
+        --prune) prune_only=1 ;;
         *) echo "未知参数: ${arg}" >&2; exit 2 ;;
     esac
 done
@@ -43,13 +47,15 @@ if [ -f "${OVERRIDES_FILE}" ]; then
     done < "${OVERRIDES_FILE}"
 fi
 
-# 同名包
+# 同名包（官方清单与本仓库清单的名字交集）
 mapfile -t same_name < <(comm -12 <(printf '%s\n' "${local_pkgs[@]}") <(printf '%s\n' "${upstream_pkgs[@]}"))
+mapfile -t same_name_set < <(printf '%s\n' "${same_name[@]}")
 
-# 同名之外的指纹匹配：同一上游项目被上游用别的包名收录
-declare -A fingerprint_keys=()
-declare -A overrides=()
-declare -A duplicates=()
+# 指纹：get_github_releases 的 owner/repo 与非 github.com 的 WEBSITE
+declare -A confirmed=()   # 同名 且 指纹命中上游同名脚本 → 同一软件，可自动删除
+declare -A ambiguous=()   # 同名 但 指纹未命中 → 无法确认是否同一软件
+declare -A cross_name=()  # 不同名，但指纹命中上游其他包 → 同一项目被官方改了包名
+declare -A overrides=()   # 已声明有意覆盖
 
 for pkg in "${local_pkgs[@]}"; do
     script="${PACKAGE_DIR}/${pkg}"
@@ -65,53 +71,91 @@ for pkg in "${local_pkgs[@]}"; do
     for key in "${keys[@]}"; do
         while IFS= read -r upstream_script; do
             upstream_pkg="${upstream_script##*/}"
-            [ "${upstream_pkg}" = "${pkg}" ] && continue
-            fingerprint_keys["${pkg}"$'\t'"${upstream_pkg}"]="${key}"
+            if [ "${upstream_pkg}" = "${pkg}" ]; then
+                confirmed["${pkg}"$'\t'"${pkg}"]="${key}"
+            else
+                cross_name["${pkg}"$'\t'"${upstream_pkg}"]="${key}"
+            fi
         done < <(grep -rlF -- "${key}" "${upstream_dir}/packages" 2>/dev/null || true)
     done
 done
 
+# 同名但指纹未命中的，归入需人工确认
 for pkg in "${same_name[@]}"; do
     if [ -n "${declared[${pkg}]:-}" ]; then
-        overrides["${pkg}"$'\t'"${pkg}"]="同名"
+        overrides["${pkg}"$'\t'"${pkg}"]="同名（已声明覆盖）"
+    elif [ -n "${confirmed[${pkg}$'\t'${pkg}]:-}" ]; then
+        : # 已确认同一软件
     else
-        duplicates["${pkg}"$'\t'"${pkg}"]="同名"
+        ambiguous["${pkg}"$'\t'"${pkg}"]="同名，但未匹配到同一上游项目指纹"
     fi
 done
 
-for pair in "${!fingerprint_keys[@]}"; do
+# 声明覆盖：confirmed / cross_name / ambiguous 中属于 declared 的包
+for pair in "${!confirmed[@]}" "${!cross_name[@]}"; do
     pkg="${pair%%$'\t'*}"
-    [ -n "${overrides[${pair}]:-}" ] && continue
     if [ -n "${declared[${pkg}]:-}" ]; then
-        overrides["${pair}"]="${fingerprint_keys[${pair}]}"
-    else
-        duplicates["${pair}"]="${fingerprint_keys[${pair}]}"
+        overrides["${pair}"]="已声明覆盖"
+        unset 'confirmed['"${pair}"']' 2>/dev/null || true
+        unset 'cross_name['"${pair}"']' 2>/dev/null || true
     fi
 done
+
+if [ "${prune_only}" -eq 1 ]; then
+    # 仅输出可自动删除的包名
+    for pair in "${!confirmed[@]}"; do
+        pkg="${pair%%$'\t'*}"
+        echo "${pkg}"
+    done | sort -u
+    exit 0
+fi
 
 {
     echo "## 上游 01-main 收录检查"
     echo
     echo "- 本仓库软件包: ${#local_pkgs[@]}"
     echo "- 上游软件包: ${#upstream_pkgs[@]}"
+    echo "- 可自动删除: ${#confirmed[@]}"
+    echo "- 需人工确认: $(( ${#ambiguous[@]} + ${#cross_name[@]} ))"
     echo "- 已声明覆盖: ${#overrides[@]}"
     echo
 
-    if [ "${#duplicates[@]}" -gt 0 ]; then
-        echo "### 需处理：上游已收录"
+    if [ "${#confirmed[@]}" -gt 0 ]; then
+        echo "### 同名且同一软件：可自动删除"
         echo
         echo "| 本仓库包 | 匹配依据 | 上游包 |"
         echo "| :--- | :--- | :--- |"
         while IFS= read -r pair; do
             pkg="${pair%%$'\t'*}"
             upstream_pkg="${pair##*$'\t'}"
-            echo "| \`${pkg}\` | ${duplicates[${pair}]} | \`${upstream_pkg}\` |"
-        done < <(printf '%s\n' "${!duplicates[@]}" | sort -u)
+            echo "| \`${pkg}\` | ${confirmed[${pair}]} | \`${upstream_pkg}\` |"
+        done < <(printf '%s\n' "${!confirmed[@]}" | sort -u)
         echo
-        echo "删除本仓库副本，或在 \`eallion/overrides\` 中声明为有意覆盖。"
+    fi
+
+    if [ "${#ambiguous[@]}" -gt 0 ]; then
+        echo "### 同名但未确认同一软件：需人工判断"
         echo
-    else
-        echo "未发现与上游重复的软件包。"
+        echo "| 本仓库包 | 说明 | 上游包 |"
+        echo "| :--- | :--- | :--- |"
+        while IFS= read -r pair; do
+            pkg="${pair%%$'\t'*}"
+            upstream_pkg="${pair##*$'\t'}"
+            echo "| \`${pkg}\` | ${ambiguous[${pair}]} | \`${upstream_pkg}\` |"
+        done < <(printf '%s\n' "${!ambiguous[@]}" | sort -u)
+        echo
+    fi
+
+    if [ "${#cross_name[@]}" -gt 0 ]; then
+        echo "### 同一项目被官方改用其他包名：需人工判断"
+        echo
+        echo "| 本仓库包 | 匹配依据 | 上游包 |"
+        echo "| :--- | :--- | :--- |"
+        while IFS= read -r pair; do
+            pkg="${pair%%$'\t'*}"
+            upstream_pkg="${pair##*$'\t'}"
+            echo "| \`${pkg}\` | ${cross_name[${pair}]} | \`${upstream_pkg}\` |"
+        done < <(printf '%s\n' "${!cross_name[@]}" | sort -u)
         echo
     fi
 
@@ -127,13 +171,18 @@ done
         done < <(printf '%s\n' "${!overrides[@]}" | sort -u)
         echo
     fi
+
+    if [ "${#confirmed[@]}" -eq 0 ] && [ "${#ambiguous[@]}" -eq 0 ] && [ "${#cross_name[@]}" -eq 0 ]; then
+        echo "未发现与上游重复的软件包。"
+        echo
+    fi
 } | tee "${work_dir}/report.md"
 
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     cat "${work_dir}/report.md" >>"${GITHUB_STEP_SUMMARY}"
 fi
 
-if [ "${#duplicates[@]}" -gt 0 ] && [ "${fail_on_duplicates}" -eq 1 ]; then
-    echo "发现 ${#duplicates[@]} 项上游已收录的重复包。" >&2
+if { [ "${#confirmed[@]}" -gt 0 ] || [ "${#ambiguous[@]}" -gt 0 ] || [ "${#cross_name[@]}" -gt 0 ]; } && [ "${fail_on_duplicates}" -eq 1 ]; then
+    echo "发现与上游重复的软件包，请处理。" >&2
     exit 1
 fi
