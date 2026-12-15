@@ -50,6 +50,7 @@ sudo deb-get upgrade
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
 | `lightcraft` | [storytold/lightcraft](https://github.com/storytold/lightcraft) | `sudo deb-get install lightcraft` |
 | `linuxqq` | [im.qq.com](https://im.qq.com/linuxqq/) | `sudo deb-get install linuxqq` |
+| `loopcraft-nightly` | [storytold/loopcraft](https://github.com/storytold/loopcraft) | `sudo deb-get install loopcraft-nightly` |
 | `magpie` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie` |
 | `magpie-daily` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-daily` |
 | `magpie-every` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-every` |
@@ -58,11 +59,14 @@ sudo deb-get upgrade
 | `moke` | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
 | `motty` | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
 | `mygit` | [Binaryify/MyGit](https://github.com/Binaryify/MyGit) | `sudo deb-get install mygit` |
+| `notecraft` | [AlienTechSoftware/notecraft](https://github.com/AlienTechSoftware/notecraft) | `sudo deb-get install notecraft` |
 | `orca-ide` | [stablyai/orca](https://github.com/stablyai/orca) | `sudo deb-get install orca-ide` |
 | `oxideterm` | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
 | `piclist` | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
 | `rustdesk` | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) | `sudo deb-get install rustdesk` |
+| `solidcraft` | [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft) | `sudo deb-get install solidcraft` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
+| `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |
 | `switch-hosts` | [oldj/switchHosts](https://github.com/oldj/switchHosts) | `sudo deb-get install switch-hosts` |
 | `texturecraft` | [storytold/texturecraft](https://github.com/storytold/texturecraft) | `sudo deb-get install texturecraft` |
 | `variety` | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
@@ -204,10 +208,10 @@ echo 'DEBGET_TOKEN="ghp_你的GitHubToken"' | sudo tee -a /etc/environment
   sudo deb-get install magpie-every
   ```
 
-### 6. ArtCraft Craft Apps：官方 GitHub Release 的 12 个应用
-* **特性说明**：[getartcraft.com/apps](https://getartcraft.com/apps) 共 17 个开源 Craft App（纯 Rust 桌面应用），其中 5 个（`deckcraft`、`gridcraft`、`pdfcraft`、`photocraft`、`wordcraft`）已被 deb-get 官方 `01-main` 收录，本仓库提供剩余 12 个：`anicraft`、`cadcraft`、`craft-anything`、`designcraft`、`effectcraft`、`figcraft`、`filmcraft`、`lightcraft`、`materialcraft`、`soundcraft`、`texturecraft`、`vectorcraft`。
-* **下载来源**：全部使用各应用 GitHub 官方 Release 的 `.deb` 资产（`https://github.com/storytold/<app>/releases/latest`），资产命名 `linux-x86_64` / `linux-aarch64`，已按 `HOST_ARCH` 映射。
-* **注意**：均为 early alpha / in development 阶段，发布频繁，`deb-get upgrade` 会经常提示更新，属正常现象。部分应用（如 `filmcraft`、`soundcraft`、`effectcraft`）依赖 `libasound2` 音频库。
+### 6. ArtCraft Craft Apps：官方 GitHub Release 的 16 个应用
+* **特性说明**：合并 [getartcraft.com/apps](https://getartcraft.com/apps) 与 [craft-launcher](https://github.com/storytold/craft-launcher) 应用目录（launcher-catalog.toml）共 22 个应用（19 个 storytold 官方 + 3 个 community：`solidcraft`、`mailcraft`、`notecraft`）。其中 5 个官方应用（`deckcraft`、`gridcraft`、`pdfcraft`、`photocraft`、`wordcraft`）已被 deb-get 官方 `01-main` 收录，本仓库提供剩余 16 个：`anicraft`、`cadcraft`、`craft-anything`、`designcraft`、`effectcraft`、`figcraft`、`filmcraft`、`lightcraft`、`materialcraft`、`soundcraft`、`texturecraft`、`vectorcraft`（storytold 官方），以及 `solidcraft`、`notecraft`（community）、`loopcraft-nightly`、`stencilcraft-nightly`（官方但仅 nightly 构建）。
+* **下载来源**：有稳定版的 14 个应用使用 GitHub 官方 Release 的 `.deb` 资产（`https://github.com/<owner>/<app>/releases/latest`），资产命名 `linux-x86_64` / `linux-aarch64`，已按 `HOST_ARCH` 映射；`loopcraft`、`stencilcraft` 官方只发布 nightly 构建（`/releases/latest` 返回 404），脚本改用 release 列表模式，deb 安装包名为 `*-nightly`，包名后缀 `-nightly` 便于与未来稳定版区分。
+* **注意**：均为 early alpha / in development 阶段，发布频繁，`deb-get upgrade` 会经常提示更新，属正常现象。部分应用（如 `filmcraft`、`soundcraft`、`effectcraft`、`notecraft`、`loopcraft-nightly`）依赖 `libasound2` 音频库。
 * **安装方式**：
   ```bash
   sudo deb-get install anicraft
@@ -218,8 +222,12 @@ echo 'DEBGET_TOKEN="ghp_你的GitHubToken"' | sudo tee -a /etc/environment
   sudo deb-get install figcraft
   sudo deb-get install filmcraft
   sudo deb-get install lightcraft
+  sudo deb-get install loopcraft-nightly
   sudo deb-get install materialcraft
+  sudo deb-get install notecraft
+  sudo deb-get install solidcraft
   sudo deb-get install soundcraft
+  sudo deb-get install stencilcraft-nightly
   sudo deb-get install texturecraft
   sudo deb-get install vectorcraft
   ```
