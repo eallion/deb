@@ -53,7 +53,7 @@ sudo deb-get upgrade
 | `magpie` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie` |
 | `magpie-daily` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-daily` |
 | `magpie-every` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-every` |
-| `mailcraft` | [ZIDAN44/mailcraft](https://github.com/ZIDAN44/mailcraft) | `sudo deb-get install mailcraft` |
+| `mailcraft` | [UCSLabs/mailcraft](https://github.com/UCSLabs/mailcraft) | `sudo deb-get install mailcraft` |
 | `materialcraft` | [storytold/materialcraft](https://github.com/storytold/materialcraft) | `sudo deb-get install materialcraft` |
 | `moke` | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
 | `motty` | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
