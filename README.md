@@ -42,6 +42,9 @@ sudo deb-get upgrade
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
 | `linuxqq` | [im.qq.com](https://im.qq.com/linuxqq/) | `sudo deb-get install linuxqq` |
+| `magpie` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie` |
+| `magpie-daily` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-daily` |
+| `magpie-every` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-every` |
 | `moke` | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
 | `motty` | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
 | `mygit` | [Binaryify/MyGit](https://github.com/Binaryify/MyGit) | `sudo deb-get install mygit` |
@@ -166,6 +169,26 @@ echo 'DEBGET_TOKEN="ghp_你的GitHubToken"' | sudo tee -a /etc/environment
 * **安装方式**：
   ```bash
   sudo deb-get install linuxqq
+  ```
+
+### 5. Magpie：官方无 .deb，运行时包装为 deb
+* **特性说明**：上游仅发布 `magpie-linux-<arch>` 裸二进制，不提供 `.deb`；且每日多次发版，官方提供了三个更新通道（`magpie update channel stable|daily|every`，见官网文档）。本仓库把三个通道全部做成独立包：
+  * **`magpie`（Stable，推荐）**：每周发布 1 个、公开满 3 天的版本，版本来自官网 feed `https://usemagpie.ai/api/latest?channel=stable`；
+  * **`magpie-daily`（Daily）**：每天发布 1 个通过测试的版本，feed 为 `https://usemagpie.ai/api/latest?channel=daily`；
+  * **`magpie-every`（Every）**：随每个版本发版（每天多次），feed 为 `https://usemagpie.ai/api/latest?channel=every`。
+* **包装方式**：脚本在 `post_download` 阶段把官方二进制包装为最小 `.deb`（`/usr/bin/magpie` + 桌面入口）。三个包共用同一个二进制，deb 之间互为 `Conflicts`，同一时刻只能安装其中一个。
+* **依赖**：`libwebkit2gtk-4.1-0`、`libgtk-3` 等桌面库，由 deb 的 `Depends` 声明。
+* **注意**：通道间切换时版本号可能降低（如 `every`→`stable`），deb-get 不会自动降级，需先 `sudo deb-get remove <旧包>` 再安装目标通道包。
+* **安装方式**：
+  ```bash
+  # 稳定版（每周更新，推荐）
+  sudo deb-get install magpie
+
+  # 每日版（每天更新）
+  sudo deb-get install magpie-daily
+
+  # 每次发版随更（每天多次）
+  sudo deb-get install magpie-every
   ```
 
 ---
