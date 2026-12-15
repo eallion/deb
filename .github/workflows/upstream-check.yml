@@ -23,3 +23,6 @@ jobs:
 
       - name: Compare with upstream 01-main
         run: scripts/check-upstream
+
+      - name: ArtCraft catalog check
+        run: scripts/check-craft
