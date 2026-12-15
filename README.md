@@ -32,19 +32,28 @@ sudo deb-get upgrade
 
 | 软件名 (APP) | 上游来源 | 基础安装命令 |
 | :--- | :--- | :--- |
+| `anicraft` | [storytold/anicraft](https://github.com/storytold/anicraft) | `sudo deb-get install anicraft` |
 | `anytype` | [anyproto/anytype-ts](https://github.com/anyproto/anytype-ts) | `sudo deb-get install anytype` |
 | `anyzone` | [eallion/anyzone](https://github.com/eallion/anyzone) | `sudo deb-get install anyzone` |
 | `brows3` | [rgcsekaraa/brows3](https://github.com/rgcsekaraa/brows3) | `sudo deb-get install brows3` |
+| `cadcraft` | [storytold/cadcraft](https://github.com/storytold/cadcraft) | `sudo deb-get install cadcraft` |
 | `cc-switch` | [farion1231/cc-switch](https://github.com/farion1231/cc-switch) | `sudo deb-get install cc-switch` |
+| `craft-anything` | [storytold/craft-anything](https://github.com/storytold/craft-anything) | `sudo deb-get install craft-anything` |
+| `designcraft` | [storytold/designcraft](https://github.com/storytold/designcraft) | `sudo deb-get install designcraft` |
 | `easytier` | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier` |
 | `easytier-gui` | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier-gui` |
+| `effectcraft` | [storytold/effectcraft](https://github.com/storytold/effectcraft) | `sudo deb-get install effectcraft` |
+| `figcraft` | [storytold/figcraft](https://github.com/storytold/figcraft) | `sudo deb-get install figcraft` |
+| `filmcraft` | [storytold/filmcraft](https://github.com/storytold/filmcraft) | `sudo deb-get install filmcraft` |
 | `flclash` | [chen08209/FlClash](https://github.com/chen08209/FlClash) | `sudo deb-get install flclash` |
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
+| `lightcraft` | [storytold/lightcraft](https://github.com/storytold/lightcraft) | `sudo deb-get install lightcraft` |
 | `linuxqq` | [im.qq.com](https://im.qq.com/linuxqq/) | `sudo deb-get install linuxqq` |
 | `magpie` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie` |
 | `magpie-daily` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-daily` |
 | `magpie-every` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-every` |
+| `materialcraft` | [storytold/materialcraft](https://github.com/storytold/materialcraft) | `sudo deb-get install materialcraft` |
 | `moke` | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
 | `motty` | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
 | `mygit` | [Binaryify/MyGit](https://github.com/Binaryify/MyGit) | `sudo deb-get install mygit` |
@@ -52,8 +61,11 @@ sudo deb-get upgrade
 | `oxideterm` | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
 | `piclist` | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
 | `rustdesk` | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) | `sudo deb-get install rustdesk` |
+| `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
 | `switch-hosts` | [oldj/switchHosts](https://github.com/oldj/switchHosts) | `sudo deb-get install switch-hosts` |
+| `texturecraft` | [storytold/texturecraft](https://github.com/storytold/texturecraft) | `sudo deb-get install texturecraft` |
 | `variety` | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
+| `vectorcraft` | [storytold/vectorcraft](https://github.com/storytold/vectorcraft) | `sudo deb-get install vectorcraft` |
 
 ---
 
@@ -189,6 +201,26 @@ echo 'DEBGET_TOKEN="ghp_你的GitHubToken"' | sudo tee -a /etc/environment
 
   # 每次发版随更（每天多次）
   sudo deb-get install magpie-every
+  ```
+
+### 6. ArtCraft Craft Apps：官方 GitHub Release 的 12 个应用
+* **特性说明**：[getartcraft.com/apps](https://getartcraft.com/apps) 共 17 个开源 Craft App（纯 Rust 桌面应用），其中 5 个（`deckcraft`、`gridcraft`、`pdfcraft`、`photocraft`、`wordcraft`）已被 deb-get 官方 `01-main` 收录，本仓库提供剩余 12 个：`anicraft`、`cadcraft`、`craft-anything`、`designcraft`、`effectcraft`、`figcraft`、`filmcraft`、`lightcraft`、`materialcraft`、`soundcraft`、`texturecraft`、`vectorcraft`。
+* **下载来源**：全部使用各应用 GitHub 官方 Release 的 `.deb` 资产（`https://github.com/storytold/<app>/releases/latest`），资产命名 `linux-x86_64` / `linux-aarch64`，已按 `HOST_ARCH` 映射。
+* **注意**：均为 early alpha / in development 阶段，发布频繁，`deb-get upgrade` 会经常提示更新，属正常现象。部分应用（如 `filmcraft`、`soundcraft`、`effectcraft`）依赖 `libasound2` 音频库。
+* **安装方式**：
+  ```bash
+  sudo deb-get install anicraft
+  sudo deb-get install cadcraft
+  sudo deb-get install craft-anything
+  sudo deb-get install designcraft
+  sudo deb-get install effectcraft
+  sudo deb-get install figcraft
+  sudo deb-get install filmcraft
+  sudo deb-get install lightcraft
+  sudo deb-get install materialcraft
+  sudo deb-get install soundcraft
+  sudo deb-get install texturecraft
+  sudo deb-get install vectorcraft
   ```
 
 ---
