@@ -158,6 +158,7 @@ git commit -m "feat: <pkg>"
 - `eallion/packages/` 下的每个文件都必须登记在 `manifest` 中。
 - 所有包脚本必须通过 `bash -n`。
 - 包脚本无 shebang、无 `.sh` 后缀。
+- `scripts/check-upstream` 必须通过，且不得报告未声明的上游重名包；有意覆盖上游同名包时必须登记在 `eallion/overrides`。
 
 ## 8. 输出与汇报约定
 

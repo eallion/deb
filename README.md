@@ -42,7 +42,6 @@ sudo deb-get upgrade
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
 | `linuxqq` | [im.qq.com](https://im.qq.com/linuxqq/) | `sudo deb-get install linuxqq` |
-| `misterdownloadmanager` | [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) | `sudo deb-get install misterdownloadmanager` |
 | `moke` | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
 | `motty` | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
 | `mygit` | [Binaryify/MyGit](https://github.com/Binaryify/MyGit) | `sudo deb-get install mygit` |
@@ -52,7 +51,6 @@ sudo deb-get upgrade
 | `rustdesk` | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) | `sudo deb-get install rustdesk` |
 | `switch-hosts` | [oldj/switchHosts](https://github.com/oldj/switchHosts) | `sudo deb-get install switch-hosts` |
 | `variety` | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
-| `wechat` | [linux.weixin.qq.com](https://linux.weixin.qq.com/) | `sudo deb-get install wechat` |
 
 ---
 
@@ -162,20 +160,34 @@ echo 'DEBGET_TOKEN="ghp_你的GitHubToken"' | sudo tee -a /etc/environment
   sudo deb-get install anytype
   ```
 
-### 4. Linux QQ 与 微信：腾讯官方动态直链与验签
-* **特性说明**：两款软件非 GitHub 托管，由腾讯 CDN 官方维护。其中 Linux QQ 下载直链具有防盗链动态过期签名。
+### 4. Linux QQ：腾讯官方动态直链与验签
+* **特性说明**：Linux QQ 非 GitHub 托管，由腾讯 CDN 官方维护，下载直链具有防盗链动态过期签名。
 * **处理逻辑**：脚本内已内置自动化请求腾讯官方 RPC 验签接口（`UrlSign/GetSign`），确保拉取到的直链带有有效时效安全参数。
 * **安装方式**：
   ```bash
   sudo deb-get install linuxqq
-  sudo deb-get install wechat
   ```
 
 ---
+
+## 上游收录检查
+
+`scripts/check-upstream` 会把本仓库的包与 `deb-get` 官方仓库（`wimpysworld/deb-get` 的 `01-main`）对比，以下两类命中都算重复：
+
+- 同名包；
+- 上游用别的包名收录了同一个项目（按 `get_github_releases` 的 `owner/repo` 与 `WEBSITE` 匹配）。
+
+自动化方式：
+
+- GitHub Actions `Upstream Check` 每天 03:00 UTC 运行，`eallion/` 有变更时也会触发；
+- 发现未声明的重复时任务失败，结果写入 Job Summary；
+- 确认要保留本仓库实现的包，写入 `eallion/overrides`，检查只作信息提示；
+- 本地执行：`scripts/check-upstream`（加 `--no-fail` 只输出报告、不影响退出码）。
 
 ## 维护规范
 
 1. 新增软件脚本统一放置于 `eallion/packages/` 目录下，文件名为上游 `.deb` 的实际 `Package` 注册名；
 2. 脚本无 Shebang，无 `.sh` 后缀，需确保可通过 `bash -n` 语法检测；
 3. 将新增的软件名按字母升序追加至 `eallion/manifest` 文件中；
-4. 提交代码时会自动触发 GitHub Actions 进行清单格式与脚本语法校验。
+4. 提交代码时会自动触发 GitHub Actions 进行清单格式与脚本语法校验；
+5. 新增包前先运行 `scripts/check-upstream`，确认上游 `01-main` 尚未收录。

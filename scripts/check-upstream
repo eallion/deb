@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+# 检查本仓库维护的软件包是否已被 deb-get 官方仓库（01-main）收录。
+# 用法: scripts/check-upstream [--no-fail]
+
+REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+MANIFEST="${REPO_ROOT}/eallion/manifest"
+PACKAGE_DIR="${REPO_ROOT}/eallion/packages"
+OVERRIDES_FILE="${REPO_ROOT}/eallion/overrides"
+UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/wimpysworld/deb-get.git}"
+
+fail_on_duplicates=1
+for arg in "$@"; do
+    case "${arg}" in
+        --no-fail) fail_on_duplicates=0 ;;
+        *) echo "未知参数: ${arg}" >&2; exit 2 ;;
+    esac
+done
+
+if [ ! -f "${MANIFEST}" ]; then
+    echo "缺少清单文件: ${MANIFEST}" >&2
+    exit 2
+fi
+
+work_dir=$(mktemp -d)
+trap 'rm -rf "${work_dir}"' EXIT
+
+git clone --depth 1 --quiet "${UPSTREAM_REPO}" "${work_dir}/upstream"
+upstream_dir="${work_dir}/upstream/01-main"
+
+mapfile -t local_pkgs < <(tail -n +2 "${MANIFEST}" | sort -u)
+mapfile -t upstream_pkgs < <(tail -n +2 "${upstream_dir}/manifest" | sort -u)
+
+# 已在 eallion/overrides 中声明为有意覆盖上游的包
+declare -A declared=()
+if [ -f "${OVERRIDES_FILE}" ]; then
+    while IFS= read -r line || [ -n "${line}" ]; do
+        line="${line%%#*}"
+        line="${line//[[:space:]]/}"
+        [ -n "${line}" ] && declared["${line}"]=1
+    done < "${OVERRIDES_FILE}"
+fi
+
+# 同名包
+mapfile -t same_name < <(comm -12 <(printf '%s\n' "${local_pkgs[@]}") <(printf '%s\n' "${upstream_pkgs[@]}"))
+
+# 同名之外的指纹匹配：同一上游项目被上游用别的包名收录
+declare -A fingerprint_keys=()
+declare -A overrides=()
+declare -A duplicates=()
+
+for pkg in "${local_pkgs[@]}"; do
+    script="${PACKAGE_DIR}/${pkg}"
+    [ -f "${script}" ] || continue
+
+    mapfile -t keys < <(
+        {
+            grep -oP 'get_github_releases[[:space:]]+"\K[^"]+' "${script}" || true
+            grep -oP '^WEBSITE="\K[^"]+' "${script}" || true
+        } | grep -vE '^https?://(www\.)?github\.com(/|$)' | sort -u
+    )
+
+    for key in "${keys[@]}"; do
+        while IFS= read -r upstream_script; do
+            upstream_pkg="${upstream_script##*/}"
+            [ "${upstream_pkg}" = "${pkg}" ] && continue
+            fingerprint_keys["${pkg}"$'\t'"${upstream_pkg}"]="${key}"
+        done < <(grep -rlF -- "${key}" "${upstream_dir}/packages" 2>/dev/null || true)
+    done
+done
+
+for pkg in "${same_name[@]}"; do
+    if [ -n "${declared[${pkg}]:-}" ]; then
+        overrides["${pkg}"$'\t'"${pkg}"]="同名"
+    else
+        duplicates["${pkg}"$'\t'"${pkg}"]="同名"
+    fi
+done
+
+for pair in "${!fingerprint_keys[@]}"; do
+    pkg="${pair%%$'\t'*}"
+    [ -n "${overrides[${pair}]:-}" ] && continue
+    if [ -n "${declared[${pkg}]:-}" ]; then
+        overrides["${pair}"]="${fingerprint_keys[${pair}]}"
+    else
+        duplicates["${pair}"]="${fingerprint_keys[${pair}]}"
+    fi
+done
+
+{
+    echo "## 上游 01-main 收录检查"
+    echo
+    echo "- 本仓库软件包: ${#local_pkgs[@]}"
+    echo "- 上游软件包: ${#upstream_pkgs[@]}"
+    echo "- 已声明覆盖: ${#overrides[@]}"
+    echo
+
+    if [ "${#duplicates[@]}" -gt 0 ]; then
+        echo "### 需处理：上游已收录"
+        echo
+        echo "| 本仓库包 | 匹配依据 | 上游包 |"
+        echo "| :--- | :--- | :--- |"
+        while IFS= read -r pair; do
+            pkg="${pair%%$'\t'*}"
+            upstream_pkg="${pair##*$'\t'}"
+            echo "| \`${pkg}\` | ${duplicates[${pair}]} | \`${upstream_pkg}\` |"
+        done < <(printf '%s\n' "${!duplicates[@]}" | sort -u)
+        echo
+        echo "删除本仓库副本，或在 \`eallion/overrides\` 中声明为有意覆盖。"
+        echo
+    else
+        echo "未发现与上游重复的软件包。"
+        echo
+    fi
+
+    if [ "${#overrides[@]}" -gt 0 ]; then
+        echo "### 有意覆盖"
+        echo
+        echo "| 本仓库包 | 匹配依据 | 上游包 |"
+        echo "| :--- | :--- | :--- |"
+        while IFS= read -r pair; do
+            pkg="${pair%%$'\t'*}"
+            upstream_pkg="${pair##*$'\t'}"
+            echo "| \`${pkg}\` | ${overrides[${pair}]} | \`${upstream_pkg}\` |"
+        done < <(printf '%s\n' "${!overrides[@]}" | sort -u)
+        echo
+    fi
+} | tee "${work_dir}/report.md"
+
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    cat "${work_dir}/report.md" >>"${GITHUB_STEP_SUMMARY}"
+fi
+
+if [ "${#duplicates[@]}" -gt 0 ] && [ "${fail_on_duplicates}" -eq 1 ]; then
+    echo "发现 ${#duplicates[@]} 项上游已收录的重复包。" >&2
+    exit 1
+fi
