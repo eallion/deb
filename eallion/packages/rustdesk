@@ -1,0 +1,40 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+
+get_github_releases "rustdesk/rustdesk"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    TARGET_ARCH="x86_64"
+
+    # 上游仅在部分版本提供 Wayland 无人值守构建，自动匹配最新的可用版本
+    if [ "${DEBGET_CHANNEL}" = "beta" ] || [ "${DEBGET_PRERELEASE}" = "1" ]; then
+        URL=$(grep -E "browser_download_url.*rustdesk-unattended-wayland.*${TARGET_ARCH}\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+    else
+        URL=$(grep -E "browser_download_url.*rustdesk-unattended-wayland.*${TARGET_ARCH}\.deb\"" "${CACHE_FILE}" 2>/dev/null | grep -vEi '(alpha|beta|rc|preview|dev|nightly)' | head -n 1 | cut -d '"' -f 4)
+        [ -z "${URL}" ] && URL=$(grep -E "browser_download_url.*rustdesk-unattended-wayland.*${TARGET_ARCH}\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+    fi
+
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^v//')
+    FILE="rustdesk.deb"
+fi
+
+# 上游 deb 内部包名为 rustdesk-unattended-wayland，且声明与 rustdesk 冲突。
+# 重打包为 rustdesk，确保 deb-get 的安装与升级跟踪使用统一包名。
+post_download() {
+    local tmp_dir
+    tmp_dir=$(mktemp -d) || return 1
+    chmod 0755 "${tmp_dir}"
+    dpkg-deb --raw-extract "${CACHE_DIR}/${FILE}" "${tmp_dir}" || { rm -rf "${tmp_dir}"; return 1; }
+    sed -i \
+        -e 's/^Package: rustdesk-unattended-wayland$/Package: rustdesk/' \
+        -e '/^Conflicts: rustdesk$/d' \
+        -e '/^Replaces: rustdesk$/d' \
+        -e '/^Provides: rustdesk$/d' \
+        "${tmp_dir}/DEBIAN/control" || { rm -rf "${tmp_dir}"; return 1; }
+    ${ELEVATE} dpkg-deb --build --root-owner-group "${tmp_dir}" "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp_dir}"; return 1; }
+    rm -rf "${tmp_dir}"
+}
+
+PRETTY_NAME="RustDesk"
+WEBSITE="https://rustdesk.com/"
+SUMMARY="An open-source remote desktop alternative, using the Wayland unattended build."
