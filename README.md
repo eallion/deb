@@ -118,15 +118,18 @@ echo 'Defaults env_keep += "DEBGET_TOKEN DEBGET_CHANNEL DEBGET_PRERELEASE"' | su
 ### 第二步：选择环境变量注入方式
 
 #### 方案 A：跨 Shell 统一标准方案（推荐）
-直接将 Token 写入系统级环境配置文件 `/etc/environment`：
+直接将 Token 写入系统级环境配置文件 `/etc/environment`（注意：**值不要加引号**，`pam_env` 不保证剥离引号）：
 
 ```bash
-echo 'DEBGET_TOKEN="ghp_你的GitHubToken"' | sudo tee -a /etc/environment
+echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 ```
 
 * **优势**：
   * 符合 POSIX 与 Linux PAM 标准；
   * **完全跨 Shell 兼容**：对 Fish、Bash、Zsh 均原生通用，登录系统后自动全局生效。
+* **注意**：
+  * `/etc/environment` 由 PAM（`pam_env`）在**登录会话**时读取。修改后需**注销并重新登录**（或重启）才会生效；已打开的 Shell 终端不会自动刷新，`sudo deb-get update` 读取的是 Shell 启动时的环境快照；
+  * 若此前曾在 `systemd --user` 环境（`systemctl --user set-environment`）设置过同名变量，图形会话内的进程会优先使用 systemd 环境的值，请一并清除（`systemctl --user unset-environment DEBGET_TOKEN`），避免与 `/etc/environment` 不一致。
 
 #### 方案 B：各 Shell 独立配置方案
 如果偏好在个人用户的 Shell 配置中独立维护：
