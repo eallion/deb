@@ -65,6 +65,7 @@ sudo deb-get upgrade
 | `oxideterm` | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
 | `piclist` | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
 | `rustdesk` | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) | `sudo deb-get install rustdesk` |
+| `sheshell` | [spf13/sheshell](https://github.com/spf13/sheshell) | `sudo deb-get install sheshell` |
 | `solidcraft` | [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft) | `sudo deb-get install solidcraft` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
 | `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |

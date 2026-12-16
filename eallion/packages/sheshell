@@ -1,0 +1,46 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+get_github_releases "spf13/sheshell" "latest" --no-filter
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="amd64" ;;
+        arm64) TARGET_ARCH="arm64" ;;
+        *) TARGET_ARCH="" ;;
+    esac
+
+    if [ -n "${TARGET_ARCH}" ]; then
+        URL=$(jq -r --arg suffix "_linux_${TARGET_ARCH}.tar.gz" '.assets[] | select(.name | endswith($suffix)) | .browser_download_url' "${CACHE_FILE}" 2>/dev/null | head -n 1)
+        VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^v//')
+    fi
+fi
+
+# 上游只提供 tar.gz 归档（无 .deb），post_download 时把 she 二进制包装为最小 deb
+FILE="sheshell.deb"
+
+post_download() {
+    local tmp
+    tmp=$(mktemp -d) || return 1
+    tar -xzf "${CACHE_DIR}/${FILE}" -C "${tmp}" || { rm -rf "${tmp}"; return 1; }
+
+    mkdir -p "${tmp}/pkg/usr/bin" "${tmp}/pkg/DEBIAN"
+    install -m 0755 "${tmp}/she" "${tmp}/pkg/usr/bin/she" || { rm -rf "${tmp}"; return 1; }
+
+    cat <<EOF > "${tmp}/pkg/DEBIAN/control"
+Package: sheshell
+Version: ${VERSION_PUBLISHED}
+Section: shells
+Priority: optional
+Architecture: ${HOST_ARCH}
+Maintainer: eallion <eallion@users.noreply.github.com>
+Description: Cross-platform POSIX/Bash-compatible interactive shell in pure Go.
+EOF
+
+    ${ELEVATE} dpkg-deb --build --root-owner-group "${tmp}/pkg" "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp}"; return 1; }
+    rm -rf "${tmp}"
+}
+
+PRETTY_NAME="She Shell"
+WEBSITE="https://github.com/spf13/sheshell"
+SUMMARY="Cross-platform POSIX/Bash-compatible interactive shell in pure Go."
