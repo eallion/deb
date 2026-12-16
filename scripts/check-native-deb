@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+# 检测「官方无 .deb、由本仓库 post_download 包装」的包，上游是否已开始原生提供 .deb 资产。
+# 只输出报告，不自动修改任何脚本。
+# 用法:
+#   scripts/check-native-deb
+
+REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+PACKAGE_DIR="${REPO_ROOT}/eallion/packages"
+GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+
+REPO_ROOT="${REPO_ROOT}" \
+PACKAGE_DIR="${PACKAGE_DIR}" \
+GH_TOKEN="${GH_TOKEN}" \
+python3 <<'PYEOF'
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+
+repo_root = os.environ["REPO_ROOT"]
+pkg_dir = os.environ["PACKAGE_DIR"]
+gh_token = os.environ.get("GH_TOKEN", "")
+
+
+def http_json(url):
+    headers = {"User-Agent": "deb-get", "Accept": "application/vnd.github+json"}
+    if gh_token:
+        headers["Authorization"] = f"Bearer {gh_token}"
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 401 and gh_token:
+            req2 = urllib.request.Request(url, headers={
+                "User-Agent": "deb-get",
+                "Accept": "application/vnd.github+json",
+            })
+            with urllib.request.urlopen(req2, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        if exc.code == 404:
+            return None
+        raise
+
+
+# 收集包装类包：含 post_download 且 URL 赋值行未直接匹配 .deb 资产
+candidates = []
+for name in sorted(os.listdir(pkg_dir)):
+    path = os.path.join(pkg_dir, name)
+    if not os.path.isfile(path):
+        continue
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        continue
+    if "post_download" not in text:
+        continue
+    url_lines = [l for l in text.splitlines() if re.match(r"\s*URL=", l)]
+    if any(".deb" in l for l in url_lines):
+        continue  # 已直接下载原生 .deb（例如重打包改名的包）
+    m = re.search(r'get_github_releases\s+"([^"/\s]+/[^"\s]+)"', text)
+    repo = m.group(1) if m else None
+    feed = None
+    if not repo:
+        cm = re.search(r'curl[^\n]*?(https?://[^\s"\']+)', text)
+        if cm:
+            feed = cm.group(1)
+    candidates.append((name, repo, feed))
+
+
+def find_deb_strings(obj, found):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(k, str) and k.endswith(".deb"):
+                found.add(k)
+            find_deb_strings(v, found)
+    elif isinstance(obj, list):
+        for v in obj:
+            find_deb_strings(v, found)
+    elif isinstance(obj, str) and obj.endswith(".deb"):
+        found.add(obj)
+
+
+findings = []
+for name, repo, feed in candidates:
+    if repo:
+        url = f"https://api.github.com/repos/{repo}/releases?per_page=5"
+        source = repo
+    elif feed:
+        url = feed
+        source = feed
+    else:
+        print(f"warning: {name}: 无法识别上游来源，已跳过", file=sys.stderr)
+        continue
+    try:
+        data = http_json(url)
+    except Exception as exc:
+        print(f"warning: {name}: 查询 {source} 失败: {exc}", file=sys.stderr)
+        continue
+    if data is None:
+        continue
+
+    debs = []
+    if repo:
+        releases = data if isinstance(data, list) else [data]
+        for rel in releases:
+            if not isinstance(rel, dict):
+                continue
+            tag = rel.get("tag_name", "")
+            rel_debs = [a.get("name", "") for a in rel.get("assets", []) if a.get("name", "").endswith(".deb")]
+            if rel_debs:
+                debs = [f"{tag}: {n}" for n in rel_debs]
+                break
+    else:
+        found = set()
+        find_deb_strings(data, found)
+        debs = sorted(found)
+
+    if debs:
+        findings.append((name, source, debs))
+
+lines = []
+lines.append("## 上游原生 .deb 检测（包装类包）")
+lines.append("")
+lines.append("- 检查的包装类包: %d（%s）" % (len(candidates), ", ".join(c[0] for c in candidates)))
+lines.append("- 发现上游已提供 .deb: %d" % len(findings))
+lines.append("")
+if findings:
+    lines.append("### 上游已提供 .deb（建议人工评估是否改用原生 deb）")
+    lines.append("")
+    lines.append("| 本仓库包 | 上游来源 | 新 .deb 资产 |")
+    lines.append("| :--- | :--- | :--- |")
+    for name, source, debs in findings:
+        lines.append("| `%s` | `%s` | %s |" % (name, source, ", ".join("`%s`" % d for d in debs[:5])))
+    lines.append("")
+else:
+    lines.append("未发现上游新增原生 .deb 资产。")
+    lines.append("")
+
+report = "\n".join(lines)
+print(report)
+summary = os.environ.get("GITHUB_STEP_SUMMARY")
+if summary:
+    with open(summary, "a", encoding="utf-8") as fh:
+        fh.write(report + "\n")
+PYEOF

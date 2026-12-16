@@ -8,6 +8,7 @@ on:
     paths:
       - "eallion/**"
       - "scripts/check-upstream"
+      - "scripts/check-native-deb"
       - ".github/workflows/upstream-check.yml"
   workflow_dispatch:
 
@@ -26,3 +27,8 @@ jobs:
 
       - name: ArtCraft catalog check
         run: scripts/check-craft
+
+      - name: Native .deb availability check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check-native-deb

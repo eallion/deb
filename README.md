@@ -249,11 +249,11 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 
 自动化方式：
 
-- GitHub Actions `Upstream Check`（每天 03:00 UTC，`eallion/` 变更时也触发）：只检查并输出报告，发现重复时任务失败、结果写入 Job Summary；同时运行 `scripts/check-craft`，对比 ArtCraft 应用目录（`getartcraft.com/launcher-catalog.toml`）并输出报告；
+- GitHub Actions `Upstream Check`（每天 03:00 UTC，`eallion/` 变更时也触发）：只检查并输出报告，发现重复时任务失败、结果写入 Job Summary；同时运行 `scripts/check-craft`，对比 ArtCraft 应用目录（`getartcraft.com/launcher-catalog.toml`）并输出报告；以及运行 `scripts/check-native-deb`，检查当前通过 `post_download` 包装的包（如 `kubo`、`sheshell`、`magpie*`）上游是否开始原生提供 `.deb` 资产（只报告，不自动切换）；
 - GitHub Actions `Upstream Sync`（每天 04:00 UTC，可手动触发，权限 `contents: write`）：当官方新增「同名且同一软件」的包时，自动删除本仓库对应副本（含 `eallion/packages/`、`eallion/manifest`、`README.md` 表格行），提交推送，并发布一个 GitHub Release 列出因官方收录而删除的包；无变化时不修改仓库、不发布 Release；
 - GitHub Actions `Craft Sync`（每天 05:30 UTC，可手动触发，权限 `contents: write`）：先检查 ArtCraft 应用目录有没有新应用，再看新应用是否已被官方 `01-main` 收录，未收录的自动生成 `eallion/packages/` 脚本、更新 `eallion/manifest` 与 `README.md`，提交推送并发布 GitHub Release；无新增时不修改仓库、不发布 Release；
 - 确认要保留本仓库实现的包，写入 `eallion/overrides`，两套自动化都跳过；
-- 本地执行：`scripts/check-upstream`（加 `--no-fail` 只输出报告、不影响退出码），`--prune` 输出待自动删除的包名；`scripts/check-craft`（加 `--add` 自动生成缺失的包并输出新增包名）。
+- 本地执行：`scripts/check-upstream`（加 `--no-fail` 只输出报告、不影响退出码），`--prune` 输出待自动删除的包名；`scripts/check-craft`（加 `--add` 自动生成缺失的包并输出新增包名）；`scripts/check-native-deb` 检查包装类包的上游是否新增原生 `.deb`（只报告）。
 
 ## 维护规范
 
