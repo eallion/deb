@@ -3,13 +3,6 @@ name: Upstream Check
 on:
   schedule:
     - cron: "0 3 * * *"
-  push:
-    branches: [ main ]
-    paths:
-      - "eallion/**"
-      - "scripts/check-upstream"
-      - "scripts/check-native-deb"
-      - ".github/workflows/upstream-check.yml"
   workflow_dispatch:
 
 permissions:
@@ -22,13 +15,122 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Compare with upstream 01-main
-        run: scripts/check-upstream
+      - name: Compare local packages with upstream 01-main
+        id: check
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/upstream
+          git clone --depth 1 --quiet https://github.com/wimpysworld/deb-get.git /tmp/upstream
+          python3 - <<'PYEOF'
+          import os
 
-      - name: ArtCraft catalog check
-        run: scripts/check-craft
+          def read_manifest(path):
+              lines = open(path, encoding="utf-8").read().splitlines()
+              if lines and lines[0].startswith("http"):
+                  lines = lines[1:]
+              return {l.strip() for l in lines if l.strip() and not l.strip().startswith("#")}
 
-      - name: Native .deb availability check
+          local = read_manifest("eallion/manifest")
+          upstream = read_manifest("/tmp/upstream/01-main/manifest")
+
+          overrides = set()
+          if os.path.exists("eallion/overrides"):
+              for line in open("eallion/overrides", encoding="utf-8"):
+                  name = line.split("#", 1)[0].strip()
+                  if name:
+                      overrides.add(name)
+
+          overlap_all = sorted(local & upstream)
+          overrides_hit = sorted(set(overlap_all) & overrides)
+          overlap = [p for p in overlap_all if p not in overrides]
+
+          lines = []
+          lines.append("## 上游 01-main 收录对比")
+          lines.append("")
+          lines.append(f"- 本仓库软件包: {len(local)}")
+          lines.append(f"- 上游软件包: {len(upstream)}")
+          lines.append(f"- 本仓库已在官方 01-main 中的同名包: {len(overlap)}")
+          if overrides_hit:
+              lines.append(f"- 有意覆盖（overrides，不计入重名）: {len(overrides_hit)}")
+          lines.append("")
+
+          if overlap:
+              lines.append("### 本仓库包已在官方 01-main（同名）")
+              lines.append("")
+              lines.append("| 本仓库包 | 官方 01-main |")
+              lines.append("| :--- | :--- |")
+              for p in overlap:
+                  lines.append(f"| `{p}` | `{p}` |")
+              lines.append("")
+          else:
+              lines.append("未发现本仓库包出现在官方 01-main。")
+              lines.append("")
+
+          if overrides_hit:
+              lines.append("### 有意覆盖（eallion/overrides）")
+              lines.append("")
+              lines.append("| 本仓库包 | 官方 01-main |")
+              lines.append("| :--- | :--- |")
+              for p in overrides_hit:
+                  lines.append(f"| `{p}` | `{p}` |")
+              lines.append("")
+
+          report = "\n".join(lines)
+          open("report.md", "w", encoding="utf-8").write(report + "\n")
+          print(report)
+
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write(report + "\n")
+
+          out = os.environ.get("GITHUB_OUTPUT")
+          if out:
+              with open(out, "a", encoding="utf-8") as fh:
+                  fh.write(f"has_overlap={'true' if overlap else 'false'}\n")
+                  fh.write(f"overlap_count={len(overlap)}\n")
+          PYEOF
+
+      - name: 检查通知配置
+        id: notify
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: scripts/check-native-deb
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          PUSHPLUS_URL: ${{ secrets.PUSHPLUS_URL }}
+        run: |
+          [ -n "${SMTP_HOST}" ] || echo "::warning::SMTP_HOST 未配置，跳过 Email 通知"
+          [ -n "${PUSHPLUS_URL}" ] || echo "::warning::PUSHPLUS_URL 未配置，跳过 PushPlus 通知"
+          echo "email=$(if [ -n "${SMTP_HOST}" ]; then echo true; else echo false; fi)" >> "${GITHUB_OUTPUT}"
+          echo "pushplus=$(if [ -n "${PUSHPLUS_URL}" ]; then echo true; else echo false; fi)" >> "${GITHUB_OUTPUT}"
+
+      - name: 发送 Email 通知
+        if: steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.email == 'true'
+        continue-on-error: true
+        uses: dawidd6/action-send-mail@v24
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USER }}
+          password: ${{ secrets.SMTP_PASS }}
+          from: ${{ secrets.SMTP_USER }}
+          to: ${{ secrets.EMAIL_TO }}
+          subject: "[deb-get] 上游 01-main 重名报告 (${{ steps.check.outputs.overlap_count }} 个)"
+          body: file://report.md
+
+      - name: 发送 PushPlus 通知
+        if: steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.pushplus == 'true'
+        env:
+          PUSHPLUS_URL: ${{ secrets.PUSHPLUS_URL }}
+        run: |
+          jq -n --arg title "[deb-get] 上游 01-main 重名报告" \
+                --arg content "$(cat report.md)" \
+                '{title:$title, content:$content}' > /tmp/pushplus.json
+
+          response=$(curl -fsSL -X POST "${PUSHPLUS_URL}" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/pushplus.json || true)
+
+          if [ -z "${response}" ]; then
+            echo "::warning::PushPlus 发送失败（无响应）"
+          elif ! jq -e '(.code // 200) == 200' <<< "${response}" >/dev/null 2>&1; then
+            echo "::warning::PushPlus 发送失败: ${response}"
+          fi
