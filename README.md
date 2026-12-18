@@ -211,7 +211,10 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 
 GitHub Actions `Upstream Check`（`.github/workflows/upstream-check.yml`，每天 03:00 UTC 定时 + 手动触发，只读权限）对比本仓库 `eallion/manifest` 与 `deb-get` 官方仓库（`wimpysworld/deb-get` 的 `01-main`）的包名，把本仓库中已出现在官方 `01-main` 的同名包列成报告并写入 Job Summary；只有发现重名时才通过 Email 与 PushPlus 发送通知，不自动修改仓库。`validate.yml` 在 push / PR 时校验 manifest 一致性与脚本语法。
 
-通知所需的 GitHub Secrets：`SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS`、`EMAIL_TO`（Email）；`PUSHPLUS_URL`（PushPlus 请求地址，自行拼接，如 `https://www.pushplus.plus/send?token=<TOKEN>&template=markdown`）。
+通知所需的 GitHub Secrets：
+
+- Email：`SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS`、`MAIL_FROM_ADDRESS`、`EMAIL_TO`。使用 Resend 时：`SMTP_HOST=smtp.resend.com`，`SMTP_PORT=465`（SSL）或 `587`（STARTTLS），`SMTP_USER=resend`，`SMTP_PASS` 填 Resend API Key，`MAIL_FROM_ADDRESS` 填已验证域名下的发件地址（如 `deb-get <noreply@example.com>`）；
+- PushPlus：`PUSHPLUS_URL`（请求地址，自行拼接，如 `https://www.pushplus.plus/send?token=<TOKEN>&template=markdown`）。
 
 本地可执行 `scripts/check-upstream` 查看对比报告。
 

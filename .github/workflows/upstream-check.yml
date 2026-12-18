@@ -95,12 +95,28 @@ jobs:
         id: notify
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_FROM_ADDRESS: ${{ secrets.MAIL_FROM_ADDRESS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
           PUSHPLUS_URL: ${{ secrets.PUSHPLUS_URL }}
         run: |
-          [ -n "${SMTP_HOST}" ] || echo "::warning::SMTP_HOST 未配置，跳过 Email 通知"
-          [ -n "${PUSHPLUS_URL}" ] || echo "::warning::PUSHPLUS_URL 未配置，跳过 PushPlus 通知"
-          echo "email=$(if [ -n "${SMTP_HOST}" ]; then echo true; else echo false; fi)" >> "${GITHUB_OUTPUT}"
-          echo "pushplus=$(if [ -n "${PUSHPLUS_URL}" ]; then echo true; else echo false; fi)" >> "${GITHUB_OUTPUT}"
+          email=true
+          for v in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS MAIL_FROM_ADDRESS EMAIL_TO; do
+            if [ -z "${!v}" ]; then
+              echo "::warning::${v} 未配置，跳过 Email 通知"
+              email=false
+            fi
+          done
+          pushplus=false
+          if [ -n "${PUSHPLUS_URL}" ]; then
+            pushplus=true
+          else
+            echo "::warning::PUSHPLUS_URL 未配置，跳过 PushPlus 通知"
+          fi
+          echo "email=${email}" >> "${GITHUB_OUTPUT}"
+          echo "pushplus=${pushplus}" >> "${GITHUB_OUTPUT}"
 
       - name: 发送 Email 通知
         if: steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.email == 'true'
@@ -111,7 +127,7 @@ jobs:
           server_port: ${{ secrets.SMTP_PORT }}
           username: ${{ secrets.SMTP_USER }}
           password: ${{ secrets.SMTP_PASS }}
-          from: ${{ secrets.SMTP_USER }}
+          from: ${{ secrets.MAIL_FROM_ADDRESS }}
           to: ${{ secrets.EMAIL_TO }}
           subject: "[deb-get] 上游 01-main 重名报告 (${{ steps.check.outputs.overlap_count }} 个)"
           body: file://report.md
