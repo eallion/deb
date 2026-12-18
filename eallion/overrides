@@ -1,3 +1,0 @@
-# 有意覆盖上游 01-main 同名包的清单：每行一个包名，可用 # 注释说明原因。
-# 未在此声明的上游重名包会被 scripts/check-upstream 判定为需处理。
-rustdesk

@@ -33,16 +33,13 @@ sudo deb-get upgrade
 | 软件名 (APP) | 上游来源 | 基础安装命令 |
 | :--- | :--- | :--- |
 | `anicraft` | [storytold/anicraft](https://github.com/storytold/anicraft) | `sudo deb-get install anicraft` |
-| `anytype` | [anyproto/anytype-ts](https://github.com/anyproto/anytype-ts) | `sudo deb-get install anytype` |
 | `anyzone` | [eallion/anyzone](https://github.com/eallion/anyzone) | `sudo deb-get install anyzone` |
 | `artcraft-launcher` | [storytold/craft-launcher](https://github.com/storytold/craft-launcher) | `sudo deb-get install artcraft-launcher` |
 | `brows3` | [rgcsekaraa/brows3](https://github.com/rgcsekaraa/brows3) | `sudo deb-get install brows3` |
 | `cadcraft` | [storytold/cadcraft](https://github.com/storytold/cadcraft) | `sudo deb-get install cadcraft` |
-| `cc-switch` | [farion1231/cc-switch](https://github.com/farion1231/cc-switch) | `sudo deb-get install cc-switch` |
 | `craft-anything` | [storytold/craft-anything](https://github.com/storytold/craft-anything) | `sudo deb-get install craft-anything` |
 | `designcraft` | [storytold/designcraft](https://github.com/storytold/designcraft) | `sudo deb-get install designcraft` |
 | `easytier` | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier` |
-| `easytier-gui` | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier-gui` |
 | `effectcraft` | [storytold/effectcraft](https://github.com/storytold/effectcraft) | `sudo deb-get install effectcraft` |
 | `figcraft` | [storytold/figcraft](https://github.com/storytold/figcraft) | `sudo deb-get install figcraft` |
 | `filmcraft` | [storytold/filmcraft](https://github.com/storytold/filmcraft) | `sudo deb-get install filmcraft` |
@@ -55,7 +52,6 @@ sudo deb-get upgrade
 | `magpie` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie` |
 | `magpie-daily` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-daily` |
 | `magpie-every` | [yetone/magpie](https://github.com/yetone/magpie) | `sudo deb-get install magpie-every` |
-| `mailcraft` | [UCSLabs/mailcraft](https://github.com/UCSLabs/mailcraft) | `sudo deb-get install mailcraft` |
 | `materialcraft` | [storytold/materialcraft](https://github.com/storytold/materialcraft) | `sudo deb-get install materialcraft` |
 | `moke` | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
 | `motty` | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
@@ -64,14 +60,11 @@ sudo deb-get upgrade
 | `orca-ide` | [stablyai/orca](https://github.com/stablyai/orca) | `sudo deb-get install orca-ide` |
 | `oxideterm` | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
 | `piclist` | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
-| `rustdesk` | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) | `sudo deb-get install rustdesk` |
-| `solidcraft` | [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft) | `sudo deb-get install solidcraft` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
 | `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |
 | `switch-hosts` | [oldj/switchHosts](https://github.com/oldj/switchHosts) | `sudo deb-get install switch-hosts` |
 | `texturecraft` | [storytold/texturecraft](https://github.com/storytold/texturecraft) | `sudo deb-get install texturecraft` |
 | `variety` | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
-| `vectorcraft` | [storytold/vectorcraft](https://github.com/storytold/vectorcraft) | `sudo deb-get install vectorcraft` |
 
 ---
 
@@ -155,36 +148,14 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 
 针对上游存在多版本、不同架构变体或非 GitHub 托管的特殊场景，本仓库作了如下区分与处理：
 
-### 1. RustDesk：默认使用 Wayland 无人值守版
-* **版本说明**：本仓库的 `rustdesk` 优先于 `deb-get` 官方仓库（`01-main`）中的同名包，默认下载上游 `rustdesk-unattended-wayland` 构建，针对 Wayland 显示协议定制，支持无人值守远程连接，免去本地手动弹框确认。
-* **限制**：上游仅在部分版本提供该构建，且目前仅提供 x86_64（`amd64`）；脚本会自动选择最新的可用版本。
+### 1. EasyTier：核心服务（CLI）
+* **说明**：去中心化 Mesh VPN 核心服务（CLI / 无头环境 / 服务器）。上游的 GUI 包 `easytier-gui` 已由 deb-get 官方 `01-main` 收录，本仓库只保留 `easytier` 核心服务。
 * **安装方式**：
   ```bash
-  sudo deb-get install rustdesk
-  ```
-
-### 2. EasyTier：核心服务（CLI）与 图形界面（GUI）
-* **版本区别**：
-  * **`easytier`**：去中心化 Mesh VPN 核心服务（CLI / 无头环境 / 服务器）。上游目前主要提供 GUI 的 `.deb` 包及 CLI 脚本，仓库内已独立预留 CLI 匹配规则，并向下兼容保底。
-  * **`easytier-gui`**：包含完整系统托盘与网络拓扑可视化界面的官方桌面端。
-* **安装方式**：
-  ```bash
-  # 桌面端安装 GUI
-  sudo deb-get install easytier-gui
-
-  # 核心服务
   sudo deb-get install easytier
   ```
 
-### 3. Anytype：稳定正式版保障
-* **特性说明**：Anytype 上游常将带 `-alpha` 标识的预发布构建设为最新发布版本。
-* **处理逻辑**：脚本默认过滤排除测试版，确保始终获取正式稳定版；在指定 `DEBGET_CHANNEL=beta` 时可体验 Alpha 测试版本。
-* **安装方式**：
-  ```bash
-  sudo deb-get install anytype
-  ```
-
-### 4. Linux QQ：腾讯官方动态直链与验签
+### 2. Linux QQ：腾讯官方动态直链与验签
 * **特性说明**：Linux QQ 非 GitHub 托管，由腾讯 CDN 官方维护，下载直链具有防盗链动态过期签名。
 * **处理逻辑**：脚本内已内置自动化请求腾讯官方 RPC 验签接口（`UrlSign/GetSign`），确保拉取到的直链带有有效时效安全参数。
 * **安装方式**：
@@ -192,7 +163,7 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install linuxqq
   ```
 
-### 5. Magpie：官方无 .deb，运行时包装为 deb
+### 3. Magpie：官方无 .deb，运行时包装为 deb
 * **特性说明**：上游仅发布 `magpie-linux-<arch>` 裸二进制，不提供 `.deb`；且每日多次发版，官方提供了三个更新通道（`magpie update channel stable|daily|every`，见官网文档）。本仓库把三个通道全部做成独立包：
   * **`magpie`（Stable，推荐）**：每周发布 1 个、公开满 3 天的版本，版本来自官网 feed `https://usemagpie.ai/api/latest?channel=stable`；
   * **`magpie-daily`（Daily）**：每天发布 1 个通过测试的版本，feed 为 `https://usemagpie.ai/api/latest?channel=daily`；
@@ -212,8 +183,8 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install magpie-every
   ```
 
-### 6. ArtCraft Craft Apps 与 Launcher：本仓库收录的 18 个应用
-* **特性说明**：合并 [getartcraft.com/apps](https://getartcraft.com/apps) 与 [craft-launcher](https://github.com/storytold/craft-launcher) 应用目录（launcher-catalog.toml）共 23 个应用（19 个 storytold 官方 + 3 个 community：`solidcraft`、`mailcraft`、`notecraft`）。其中 5 个官方应用（`deckcraft`、`gridcraft`、`pdfcraft`、`photocraft`、`wordcraft`）已被 deb-get 官方 `01-main` 收录，本仓库提供剩余 18 个：`anicraft`、`artcraft-launcher`、`cadcraft`、`craft-anything`、`designcraft`、`effectcraft`、`figcraft`、`filmcraft`、`lightcraft`、`loopcraft-nightly`、`mailcraft`、`materialcraft`、`notecraft`、`solidcraft`、`soundcraft`、`stencilcraft-nightly`、`texturecraft`、`vectorcraft`。
+### 4. ArtCraft Craft Apps 与 Launcher：本仓库收录的 15 个应用
+* **特性说明**：合并 [getartcraft.com/apps](https://getartcraft.com/apps) 与 [craft-launcher](https://github.com/storytold/craft-launcher) 应用目录（launcher-catalog.toml）共 23 个应用（19 个 storytold 官方 + 3 个 community：`solidcraft`、`mailcraft`、`notecraft`）。其中 8 个应用（`deckcraft`、`gridcraft`、`mailcraft`、`pdfcraft`、`photocraft`、`solidcraft`、`vectorcraft`、`wordcraft`）已被 deb-get 官方 `01-main` 收录，本仓库提供剩余 15 个：`anicraft`、`artcraft-launcher`、`cadcraft`、`craft-anything`、`designcraft`、`effectcraft`、`figcraft`、`filmcraft`、`lightcraft`、`loopcraft-nightly`、`materialcraft`、`notecraft`、`soundcraft`、`stencilcraft-nightly`、`texturecraft`。
 * **下载来源**：有稳定版的应用使用 GitHub 官方 Release 的 `.deb` 资产（`https://github.com/<owner>/<app>/releases/latest`），资产命名 `linux-x86_64` / `linux-aarch64`，已按 `HOST_ARCH` 映射；仅发布 nightly 构建的应用（`loopcraft`、`stencilcraft` 等）改用 release 列表模式，deb 安装包名为 `*-nightly`。
 * **注意**：均为 early alpha / in development 阶段，发布频繁，`deb-get upgrade` 会经常提示更新，属正常现象。部分应用（如 `filmcraft`、`soundcraft`、`effectcraft`、`notecraft`、`loopcraft-nightly`）依赖 `libasound2` 音频库。
 * **安装方式**：
@@ -228,31 +199,21 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install filmcraft
   sudo deb-get install lightcraft
   sudo deb-get install loopcraft-nightly
-  sudo deb-get install mailcraft
   sudo deb-get install materialcraft
   sudo deb-get install notecraft
-  sudo deb-get install solidcraft
   sudo deb-get install soundcraft
   sudo deb-get install stencilcraft-nightly
   sudo deb-get install texturecraft
-  sudo deb-get install vectorcraft  ```
+  ```
 ---
 
-## 上游收录检查与自动同步
+## 上游收录检查与通知
 
-`scripts/check-upstream` 会把本仓库的包与 `deb-get` 官方仓库（`wimpysworld/deb-get` 的 `01-main`）对比，并按命中情况分为三类：
+GitHub Actions `Upstream Check`（`.github/workflows/upstream-check.yml`，每天 03:00 UTC 定时 + 手动触发，只读权限）对比本仓库 `eallion/manifest` 与 `deb-get` 官方仓库（`wimpysworld/deb-get` 的 `01-main`）的包名，把本仓库中已出现在官方 `01-main` 的同名包列成报告并写入 Job Summary；只有发现重名时才通过 Email 与 PushPlus 发送通知，不自动修改仓库。`validate.yml` 在 push / PR 时校验 manifest 一致性与脚本语法。
 
-- **同名且同一软件**（按 `get_github_releases` 的 `owner/repo`、`WEBSITE` 指纹确认）：自动处理；
-- **同名但未确认同一软件**：只报告，不自动处理（可能只是重名）；
-- **同一项目被官方改用其他包名**：只报告，不自动处理。
+通知所需的 GitHub Secrets：`SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS`、`EMAIL_TO`（Email）；`PUSHPLUS_URL`（PushPlus 请求地址，自行拼接，如 `https://www.pushplus.plus/send?token=<TOKEN>&template=markdown`）。
 
-自动化方式：
-
-- GitHub Actions `Upstream Check`（每天 03:00 UTC，`eallion/` 变更时也触发）：只检查并输出报告，发现重复时任务失败、结果写入 Job Summary；同时运行 `scripts/check-craft`，对比 ArtCraft 应用目录（`getartcraft.com/launcher-catalog.toml`）并输出报告；以及运行 `scripts/check-native-deb`，检查当前通过 `post_download` 包装的包（如 `kubo`、`magpie*`）上游是否开始原生提供 `.deb` 资产（只报告，不自动切换）；
-- GitHub Actions `Upstream Sync`（每天 04:00 UTC，可手动触发，权限 `contents: write`）：当官方新增「同名且同一软件」的包时，自动删除本仓库对应副本（含 `eallion/packages/`、`eallion/manifest`、`README.md` 表格行），提交推送，并发布一个 GitHub Release 列出因官方收录而删除的包；无变化时不修改仓库、不发布 Release；
-- GitHub Actions `Craft Sync`（每天 05:30 UTC，可手动触发，权限 `contents: write`）：先检查 ArtCraft 应用目录有没有新应用，再看新应用是否已被官方 `01-main` 收录，未收录的自动生成 `eallion/packages/` 脚本、更新 `eallion/manifest` 与 `README.md`，提交推送并发布 GitHub Release；无新增时不修改仓库、不发布 Release；
-- 确认要保留本仓库实现的包，写入 `eallion/overrides`，两套自动化都跳过；
-- 本地执行：`scripts/check-upstream`（加 `--no-fail` 只输出报告、不影响退出码），`--prune` 输出待自动删除的包名；`scripts/check-craft`（加 `--add` 自动生成缺失的包并输出新增包名）；`scripts/check-native-deb` 检查包装类包的上游是否新增原生 `.deb`（只报告）。
+本地可执行 `scripts/check-upstream` 查看对比报告。
 
 ## 维护规范
 
