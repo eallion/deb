@@ -55,6 +55,7 @@ sudo deb-get upgrade
 | `materialcraft` | [storytold/materialcraft](https://github.com/storytold/materialcraft) | `sudo deb-get install materialcraft` |
 | `moke` | [talebook/moke](https://github.com/talebook/moke) | `sudo deb-get install moke` |
 | `motty` | [t8y2/motty](https://github.com/t8y2/motty) | `sudo deb-get install motty` |
+| `mydouyin` | [margbug01/MyDouyin](https://github.com/margbug01/MyDouyin) | `sudo deb-get install mydouyin` |
 | `mygit` | [Binaryify/MyGit](https://github.com/Binaryify/MyGit) | `sudo deb-get install mygit` |
 | `notecraft` | [AlienTechSoftware/notecraft](https://github.com/AlienTechSoftware/notecraft) | `sudo deb-get install notecraft` |
 | `orca-ide` | [stablyai/orca](https://github.com/stablyai/orca) | `sudo deb-get install orca-ide` |
